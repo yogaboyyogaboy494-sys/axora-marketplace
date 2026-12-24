@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202124">
+<title>AXORA — Premium Digital Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<style>
+:root{
+  --yellow:#F5C518;
+  --gold-deep:#D9A900;
+  --yellow-soft:rgba(245,197,24,.14);
+  --warm-white:#FAFAF7;
+  --white:#FFFFFF;
+  --charcoal:#202124;
+  --charcoal-2:#2c2d31;
+  --soft-gray:#E9E9E5;
+  --muted:#67686e;
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow-sm:0 2px 10px rgba(32,33,36,.04);
+  --shadow-md:0 14px 36px rgba(32,33,36,.08);
+  --shadow-lg:0 24px 60px rgba(32,33,36,.18);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--warm-white);
+  color:var(--charcoal);
+  font-family:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,.brand,.price{font-family:'Plus Jakarta Sans','Inter',sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;transition:transform .2s var(--ease),background-color .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.wrap{max-width:1200px;margin:auto;padding:0 24px}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--soft-gray);
+}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;font-size:25px;letter-spacing:-1.2px;display:inline-flex;align-items:center;color:var(--charcoal)}
+.brand span{color:var(--gold-deep)}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-left:3px;display:inline-block}
+.navright{display:flex;align-items:center;gap:10px}
+.pill{
+  border:1px solid var(--soft-gray);
+  background:var(--white);
+  border-radius:999px;
+  padding:10px 16px;
+  font-weight:600;
+  font-size:13.5px;
+  color:var(--charcoal);
+}
+.pill:hover{border-color:#d2d2cc;background:var(--warm-white)}
+.primary{
+  background:var(--yellow);
+  color:var(--charcoal);
+  border-radius:var(--radius-sm);
+  padding:11px 18px;
+  font-weight:700;
+  font-size:13.5px;
+  box-shadow:0 3px 0 var(--gold-deep),0 8px 18px rgba(245,197,24,.22);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.primary:hover:not(:disabled){
+  background:#ffd026;
+  transform:translateY(-1px);
+  box-shadow:0 4px 0 var(--gold-deep),0 12px 24px rgba(245,197,24,.28);
+}
+.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--gold-deep)}
+#cartCount{
+  background:var(--charcoal);color:var(--white);
+  font-size:11px;font-weight:800;
+  min-width:20px;height:20px;border-radius:999px;
+  display:inline-grid;place-items:center;padding:0 6px;
+  transition:transform .25s var(--ease);
+}
+#cartCount.bump{animation:cartBump .35s var(--ease)}
+@keyframes cartBump{0%{transform:scale(1)}40%{transform:scale(1.38)}100%{transform:scale(1)}}
+
+/* Hero Section */
+.hero{
+  margin:28px auto 22px;
+  background:var(--charcoal);
+  color:var(--white);
+  border-radius:28px;
+  padding:56px 48px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow-md);
+  border:1px solid rgba(255,255,255,.06);
+}
+.hero::before{
+  content:"";position:absolute;
+  width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,197,24,.28) 0%,rgba(245,197,24,0) 70%);
+  right:-90px;top:-140px;pointer-events:none;
+  animation:ambientGlow 9s ease-in-out infinite alternate;
+}
+.hero::after{
+  content:"";position:absolute;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,197,24,.14) 0%,transparent 70%);
+  left:-70px;bottom:-110px;pointer-events:none;
+}
+.hero-deco{
+  position:absolute;right:56px;bottom:42px;
+  width:150px;height:150px;border-radius:28px;
+  border:1px solid rgba(245,197,24,.22);
+  background:rgba(255,255,255,.03);
+  transform:rotate(14deg);
+  pointer-events:none;
+  animation:floatDeco 7s ease-in-out infinite;
+}
+@keyframes ambientGlow{0%{transform:translate(0,0) scale(1);opacity:.85}100%{transform:translate(-18px,14px) scale(1.08);opacity:1}}
+@keyframes floatDeco{0%,100%{transform:rotate(14deg) translateY(0)}50%{transform:rotate(17deg) translateY(-10px)}}
+.hero>*{position:relative;z-index:1}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:2px;color:var(--gold-deep);text-transform:uppercase;display:inline-block}
+.hero .eyebrow{
+  color:var(--yellow);
+  background:rgba(245,197,24,.12);
+  border:1px solid rgba(245,197,24,.28);
+  padding:6px 13px;border-radius:999px;
+  animation:heroIn .6s var(--ease) both;
+}
+.hero h1{
+  font-size:clamp(34px,5.6vw,56px);
+  line-height:1.06;letter-spacing:-1.8px;
+  max-width:600px;margin:18px 0 14px;font-weight:800;
+  animation:heroIn .7s .08s var(--ease) both;
+}
+.hero p{
+  color:#c6c7cc;max-width:500px;line-height:1.7;
+  font-size:15.5px;margin:0 0 28px;
+  animation:heroIn .7s .16s var(--ease) both;
+}
+.hero .primary{
+  padding:14px 24px;font-size:14.5px;border-radius:14px;
+  animation:heroIn .7s .24s var(--ease) both;
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Promo Strip */
+.promo-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 26px;
+}
+.promo-card{
+  background:var(--white);border:1px solid var(--soft-gray);
+  border-radius:16px;padding:15px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+.promo-icon{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:var(--yellow-soft);color:var(--charcoal);
+  display:grid;place-items:center;font-weight:800;font-size:16px;
+}
+.promo-card b{display:block;font-size:13.5px;color:var(--charcoal)}
+.promo-card span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+
+/* Search & Sort */
+.searchbar{
+  display:flex;gap:10px;margin:20px 0 10px;
+  background:var(--white);padding:8px;
+  border-radius:18px;border:1px solid var(--soft-gray);
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.searchbar:focus-within{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)}
+.searchbar input{
+  flex:1;min-width:0;border:0;border-radius:12px;
+  padding:12px 16px;background:transparent;outline:none;font-size:14px;
+}
+.searchbar input::placeholder{color:#8e8f96}
+.searchbar select.pill{
+  border-radius:12px;border:1px solid var(--soft-gray);
+  background:var(--warm-white);padding:10px 14px;cursor:pointer;outline:none;
+}
+
+/* Section Head & Categories */
+.sectionhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:30px 0 16px}
+.sectionhead h2{margin:4px 0 0;font-size:26px;font-weight:800;letter-spacing:-.8px}
+.muted{color:var(--muted);font-size:13.5px}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  white-space:nowrap;border:1px solid var(--soft-gray);
+  border-radius:999px;padding:9px 16px;background:var(--white);
+  font-weight:600;font-size:13px;color:var(--charcoal);
+}
+.chip:hover{border-color:var(--gold-deep);background:var(--warm-white)}
+.chip.active{
+  background:var(--charcoal);color:var(--yellow);
+  border-color:var(--charcoal);
+  box-shadow:0 6px 14px rgba(32,33,36,.16);
+}
+
+/* Product Grid */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.product{
+  background:var(--white);
+  border:1px solid var(--soft-gray);
+  border-radius:var(--radius);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:var(--shadow-sm);
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease);
+}
+.product.reveal{opacity:0;transform:translateY(16px)}
+.product.reveal.in{opacity:1;transform:translateY(0);transition:opacity .45s var(--ease),transform .45s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease)}
+.product:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);border-color:#d8d8d2}
+.thumb{
+  aspect-ratio:4/3;background:var(--warm-white);
+  display:grid;place-items:center;overflow:hidden;position:relative;
+  border-bottom:1px solid var(--soft-gray);
+}
+.thumb img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+.product:hover .thumb img{transform:scale(1.06)}
+.placeholder{font-size:40px;font-weight:800;color:#d2d2cc;letter-spacing:-2px}
+.pbody{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--charcoal);font-weight:800;
+  background:var(--yellow-soft);padding:4px 9px;border-radius:999px;width:fit-content;
+}
+.pbody h3{font-size:15.5px;font-weight:700;margin:2px 0 0;line-height:1.35;letter-spacing:-.2px;color:var(--charcoal)}
+.price{font-size:19px;font-weight:800;color:var(--charcoal);letter-spacing:-.4px}
+.stock{
+  font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.stock::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--gold-deep);
+  box-shadow:0 0 0 3px var(--yellow-soft);
+}
+.pbody .primary{margin-top:auto;width:100%;padding:11px 14px;border-radius:11px}
+.pbody .pill{width:100%;padding:9px 14px;border-radius:11px;font-size:13px;background:var(--warm-white);border-color:var(--soft-gray)}
+.pbody .pill:hover{background:var(--soft-gray)}
+.empty{
+  padding:48px 24px;text-align:center;
+  border:1px dashed #d4d4cc;background:var(--white);
+  border-radius:var(--radius);color:var(--muted);grid-column:1/-1;font-size:14px;
+}
+
+/* Skeleton Loader */
+.skel{background:linear-gradient(90deg,#efefe9 25%,#f7f7f2 50%,#efefe9 75%);background-size:200% 100%;animation:shimmer 1.4s infinite linear;border-radius:10px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Floating WA */
+.floatwa{
+  position:fixed;right:24px;bottom:24px;
+  background:var(--charcoal);color:var(--white);
+  padding:13px 20px;border-radius:999px;font-weight:700;font-size:13.5px;
+  box-shadow:0 12px 28px rgba(32,33,36,.28);z-index:18;
+  border:1px solid rgba(255,255,255,.1);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.floatwa::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 3px rgba(245,197,24,.24)}
+.floatwa:hover{transform:translateY(-2px);background:var(--charcoal-2)}
+
+/* Modal */
+.modalback{
+  position:fixed;inset:0;background:rgba(32,33,36,.58);
+  backdrop-filter:blur(6px);z-index:35;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modalback.show{display:flex;animation:fadeBg .2s var(--ease)}
+.modal{
+  background:var(--white);border-radius:24px;padding:26px;
+  width:min(540px,100%);max-height:90vh;overflow:auto;
+  box-shadow:var(--shadow-lg);border:1px solid var(--soft-gray);
+  animation:modalIn .24s var(--ease);
+}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--soft-gray)}
+.modalhead h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.4px}
+.close{background:var(--warm-white);color:var(--charcoal);border:1px solid var(--soft-gray);border-radius:10px;width:36px;height:36px;font-size:20px;display:grid;place-items:center}
+.close:hover{background:var(--soft-gray)}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;font-weight:700;color:var(--charcoal)}
+.field input,.field textarea{width:100%;border:1px solid var(--soft-gray);border-radius:11px;padding:11px 13px;outline:none;background:var(--warm-white);font-size:13.5px}
+.field input:focus,.field textarea:focus{background:var(--white);border-color:var(--charcoal);box-shadow:0 0 0 3px var(--yellow-soft)}
+.field textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--soft-gray)}
+.cartline small{color:var(--muted)}
+.cartline .pill{padding:5px 11px;border-radius:8px;font-weight:700}
+.notice{background:#fff9df;border:1px solid #f0dc82;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.55;color:#4a3d00}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:var(--charcoal);color:var(--white);
+  padding:12px 20px;border-radius:12px;z-index:50;
+  display:none;max-width:90%;text-align:center;
+  font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);
+}
+.toast.show{display:block;animation:toastIn .22s var(--ease)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* Footer */
+footer{margin-top:68px;padding:36px 0 44px;border-top:1px solid var(--soft-gray);color:var(--muted);font-size:13.5px;background:var(--white)}
+footer p{margin:8px 0 6px;max-width:520px;line-height:1.6}
+
+@media(max-width:980px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .promo-strip{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .wrap{padding:0 16px}
+  .nav{height:66px}
+  .brand{font-size:22px}
+  .hero{padding:34px 24px;border-radius:22px;margin:18px auto 18px}
+  .hero-deco{display:none}
+  .hero h1{font-size:32px;letter-spacing:-1.2px}
+  .hero p{font-size:14px}
+  .searchbar{flex-direction:column;padding:8px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pbody{padding:12px;gap:6px}
+  .pbody h3{font-size:13.5px}
+  .price{font-size:16px}
+  .sectionhead h2{font-size:21px}
+  .floatwa{right:14px;bottom:14px;padding:11px 16px;font-size:12.5px}
+  .nav .pill{padding:8px 12px;font-size:12.5px}
+  .nav .primary{padding:9px 12px;font-size:12.5px}
+  .row{flex-direction:column;gap:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">AX<span>O</span>RA<span class="brand-dot"></span></div>
+    <div class="navright">
+      <button class="pill" id="orderTrack">Lacak Pesanan</button>
+      <button class="primary" id="cartBtn">Keranjang <span id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-deco" aria-hidden="true"></div>
+    <div class="eyebrow">PREMIUM DIGITAL MARKETPLACE</div>
+    <h1>Temukan akun game favoritmu.</h1>
+    <p>Pilihan akun digital dengan informasi produk yang jelas, stok terpantau real-time, dan proses pemesanan yang aman serta mudah.</p>
+    <button class="primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Jelajahi Produk ↘</button>
+  </section>
+
+  <section class="promo-strip" aria-label="Keunggulan AXORA">
+    <div class="promo-card"><div class="promo-icon">✓</div><div><b>Stok Terpantau Real-Time</b><span>Ketersediaan langsung terhubung ke server</span></div></div>
+    <div class="promo-card"><div class="promo-icon">◈</div><div><b>Pembayaran QRIS Praktis</b><span>Instruksi jelas & kode pesanan otomatis</span></div></div>
+    <div class="promo-card"><div class="promo-icon">↗</div><div><b>Dukungan Admin Cepat</b><span>Konfirmasi mudah langsung lewat WhatsApp</span></div></div>
+  </section>
+
+  <div class="searchbar">
+    <input id="search" placeholder="Cari nama produk atau game...">
+    <select id="sort" class="pill">
+      <option value="new">Terbaru</option>
+      <option value="low">Harga terendah</option>
+      <option value="high">Harga tertinggi</option>
+    </select>
+  </div>
+
+  <div class="sectionhead">
+    <div>
+      <div class="eyebrow">PILIHAN KAMI</div>
+      <h2 id="catalog">Katalog Produk</h2>
+    </div>
+    <div class="muted" id="resultCount">Memuat...</div>
+  </div>
+
+  <div class="chips" id="categories"></div>
+  <div class="grid" id="products">
+    <div class="product" style="padding:14px;gap:10px"><div class="skel" style="height:140px"></div><div class="skel" style="height:14px;width:45%"></div><div class="skel" style="height:18px;width:80%"></div><div class="skel" style="height:36px"></div></div>
+    <div class="product" style="padding:14px;gap:10px"><div class="skel" style="height:140px"></div><div class="skel" style="height:14px;width:45%"></div><div class="skel" style="height:18px;width:80%"></div><div class="skel" style="height:36px"></div></div>
+    <div class="product" style="padding:14px;gap:10px"><div class="skel" style="height:140px"></div><div class="skel" style="height:14px;width:45%"></div><div class="skel" style="height:18px;width:80%"></div><div class="skel" style="height:36px"></div></div>
+    <div class="product" style="padding:14px;gap:10px"><div class="skel" style="height:140px"></div><div class="skel" style="height:14px;width:45%"></div><div class="skel" style="height:18px;width:80%"></div><div class="skel" style="height:36px"></div></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">AX<span>O</span>RA<span class="brand-dot"></span></div>
+    <p>Marketplace produk digital. Pastikan membaca detail produk sebelum melakukan pemesanan.</p>
+    <span id="storeFooter">© AXORA</span>
+  </div>
+</footer>
+
+<button class="floatwa" id="waBtn">WhatsApp Admin ↗</button>
+
+<div class="modalback" id="modal">
+  <div class="modal">
+    <div class="modalhead">
+      <h3 id="modalTitle">Keranjang</h3>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://lfpqakcpsbiqerjgrcwi.supabase.co";
+const SUPABASE_KEY="sb_publishable_aCTNsSnSV-0vuzpVDMYyGQ_v0vD1XwK";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[],categories=[],settings={},cart={},activeCategory="all";
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
+function openModal(title,html){$("modalTitle").textContent=title;$("modalContent").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("closeModal").onclick=closeModal;$("modal").onclick=e=>{if(e.target===$("modal"))closeModal()};
+const revealObserver=("IntersectionObserver" in window)?new IntersectionObserver((entries,obs)=>{entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");obs.unobserve(en.target)}})},{threshold:0.08}):null;
+async function loadAll(){
+ const [p,c,s]=await Promise.all([
+  db.from("products").select("id,name,slug,description,price,stock,image_url,category_id").eq("is_active",true).eq("is_archived",false).gt("stock",0).order("created_at",{ascending:false}),
+  db.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
+  db.from("store_settings").select("key,value").in("key",["store_profile","qris","whatsapp","store_notice"])
+ ]);
+ if(p.error){$("products").innerHTML='<div class="empty">Katalog belum dapat dimuat. Silakan coba beberapa saat lagi.</div>';return}
+ products=p.data||[];categories=c.data||[];settings=Object.fromEntries((s.data||[]).map(x=>[x.key,x.value]));
+ renderCategories();renderProducts();$("storeFooter").textContent=(settings.store_profile?.name||"AXORA")+" · © "+new Date().getFullYear();
+}
+function renderCategories(){
+ $("categories").innerHTML='<button class="chip '+(activeCategory==="all"?"active":"")+'" data-cat="all">Semua</button>'+categories.map(c=>'<button class="chip '+(activeCategory===c.id?"active":"")+'" data-cat="'+c.id+'">'+escapeHtml(c.name)+'</button>').join("");
+ $("categories").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderCategories();renderProducts()});
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderProducts(){
+ let list=products.filter(p=>(activeCategory==="all"||p.category_id===activeCategory)&&((p.name+" "+(p.description||"")).toLowerCase().includes($("search").value.toLowerCase())));
+ const sort=$("sort").value;if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ $("resultCount").textContent=list.length+" produk";
+ $("products").innerHTML=list.length?list.map((p,i)=>'<article class="product reveal" style="transition-delay:'+Math.min(i*45,270)+'ms"><div class="thumb">'+(p.image_url?'<img loading="lazy" src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'">':'<div class="placeholder">AX</div>')+'</div><div class="pbody"><div class="tag">'+escapeHtml(categories.find(c=>c.id===p.category_id)?.name||"Game")+'</div><h3>'+escapeHtml(p.name)+'</h3><div class="price">'+money(p.price)+'</div><div class="stock">Stok tersedia: '+p.stock+'</div><button class="primary" data-add="'+p.id+'">Tambah ke Keranjang</button><button class="pill" data-offer="'+p.id+'">Ajukan Penawaran</button></div></article>').join(""):'<div class="empty">Produk belum tersedia pada kategori atau pencarian ini.</div>';
+ $("products").querySelectorAll(".product.reveal").forEach(el=>{if(revealObserver)revealObserver.observe(el);else el.classList.add("in")});
+ $("products").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addCart(b.dataset.add));
+ $("products").querySelectorAll("[data-offer]").forEach(b=>b.onclick=()=>offerForm(b.dataset.offer));
+}
+function addCart(id){const p=products.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+1;if(cart[id]>p.stock){cart[id]=p.stock;toast("Jumlah melebihi stok.");}updateCart();toast("Produk ditambahkan.");}
+function updateCart(){const el=$("cartCount");el.textContent=Object.values(cart).reduce((a,b)=>a+b,0);el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+function cartHtml(){
+ const entries=Object.entries(cart).filter(([id,q])=>q>0&&products.some(p=>p.id===id));
+ const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0);
+ return entries.length?entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return '<div class="cartline"><div><b>'+escapeHtml(p.name)+'</b><br><small>'+money(p.price)+' × '+q+'</small></div><div><b>'+money(p.price*q)+'</b><br><button class="pill" data-dec="'+id+'">−</button> <button class="pill" data-inc="'+id+'">+</button></div></div>'}).join("")+'<h3>Total: '+money(total)+'</h3><button class="primary" style="width:100%" id="checkoutStart">Lanjut Checkout</button>':'<div class="empty">Keranjang masih kosong.</div>';
+}
+function showCart(){openModal("Keranjang",cartHtml());$("modalContent").querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{cart[b.dataset.dec]=Math.max(0,(cart[b.dataset.dec]||0)-1);updateCart();showCart()});$("modalContent").querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>addCart(b.dataset.inc));const c=$("checkoutStart");if(c)c.onclick=checkoutForm}
+$("cartBtn").onclick=showCart;
+function checkoutForm(){
+ const lines=Object.entries(cart).filter(([id,q])=>q>0);
+ const total=lines.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0);
+ openModal("Checkout",'<div class="notice">Total sementara '+money(total)+'. Harga dan stok akan divalidasi ulang oleh server saat pesanan dibuat.</div><div class="field"><label>Nama lengkap</label><input id="buyerName" maxlength="100"></div><div class="row"><div class="field"><label>WhatsApp</label><input id="buyerWa" maxlength="30" placeholder="08xxxxxxxxxx"></div><div class="field"><label>Email (opsional)</label><input id="buyerEmail" type="email"></div></div><div class="field"><label>Catatan (opsional)</label><textarea id="buyerNote" maxlength="500"></textarea></div><button class="primary" id="submitOrder" style="width:100%">Buat Pesanan</button>');
+ $("submitOrder").onclick=submitOrder;
+}
+async function submitOrder(){
+ const btn=$("submitOrder");btn.disabled=true;btn.textContent="Memproses...";
+ const items=Object.entries(cart).filter(([id,q])=>q>0).map(([product_id,quantity])=>({product_id,quantity}));
+ const {data,error}=await db.rpc("submit_axora_order",{p_customer_name:$("buyerName").value,p_customer_email:$("buyerEmail").value,p_customer_whatsapp:$("buyerWa").value,p_notes:$("buyerNote").value,p_items:items});
+ if(error){toast(error.message||"Pesanan gagal dibuat.");btn.disabled=false;btn.textContent="Buat Pesanan";return}
+ cart={};updateCart();closeModal();await loadAll();
+ const qris=settings.qris||{};
+ openModal("Pesanan berhasil dibuat",'<div class="notice">Simpan kode pesanan ini untuk mengecek status.</div><h2>'+escapeHtml(data.order_code)+'</h2><h3>'+money(data.total)+'</h3>'+(qris.image_url?'<img src="'+escapeHtml(qris.image_url)+'" style="width:100%;max-width:260px;display:block;margin:14px auto;border-radius:12px">':'<p>QRIS belum diatur admin. Hubungi admin untuk metode pembayaran.</p>')+'<p class="muted">'+escapeHtml(qris.instructions||"Silakan konfirmasi pembayaran kepada admin.")+'</p><button class="primary" id="trackNow" style="width:100%">Lacak Pesanan</button>');
+ $("trackNow").onclick=()=>trackForm(data.order_code);
+}
+function offerForm(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ openModal("Ajukan Penawaran",'<p><b>'+escapeHtml(p.name)+'</b><br>Harga: '+money(p.price)+'</p><div class="field"><label>Nama</label><input id="offerName" maxlength="100"></div><div class="field"><label>Nomor WhatsApp</label><input id="offerWa" maxlength="30"></div><div class="field"><label>Harga penawaran (Rp)</label><input id="offerPrice" type="number" min="1" max="'+p.price+'"></div><div class="field"><label>Pesan (opsional)</label><textarea id="offerMsg" maxlength="500"></textarea></div><button class="primary" id="sendOffer" style="width:100%">Kirim Penawaran</button>');
+ $("sendOffer").onclick=async()=>{const b=$("sendOffer");b.disabled=true;const r=await db.from("offers").insert({product_id:p.id,product_name:p.name,buyer_name:$("offerName").value,buyer_whatsapp:$("offerWa").value,offered_price:Number($("offerPrice").value),message:$("offerMsg").value});if(r.error){toast(r.error.message);b.disabled=false;return}toast("Penawaran dikirim. Tunggu respons admin.");closeModal()};
+}
+function trackForm(code=""){openModal("Lacak Pesanan",'<div class="field"><label>Kode pesanan</label><input id="trackCode" value="'+escapeHtml(code)+'" placeholder="AX-..."></div><div class="field"><label>Nomor WhatsApp saat checkout</label><input id="trackWa"></div><button class="primary" id="trackSearch" style="width:100%">Periksa Status</button><div id="trackResult"></div>');$("trackSearch").onclick=async()=>{const r=await db.rpc("get_axora_order_status",{p_order_code:$("trackCode").value,p_customer_whatsapp:$("trackWa").value});$("trackResult").innerHTML=r.error?'<p class="muted">Tidak dapat memeriksa pesanan.</p>':r.data?'<div class="notice"><b>'+escapeHtml(r.data.order_code)+'</b><p>Status: '+escapeHtml(r.data.status)+'</p><p>Total: '+money(r.data.total)+'</p></div>':'<p class="muted">Pesanan tidak ditemukan. Periksa kode dan nomor WhatsApp.</p>'}}
+$("orderTrack").onclick=()=>trackForm();
+$("search").oninput=renderProducts;$("sort").onchange=renderProducts;
+$("waBtn").onclick=()=>{const number=(settings.whatsapp||{}).number||"";if(!number){toast("Nomor WhatsApp belum diatur admin.");return}location.href="https://wa.me/"+number.replace(/\D/g,"")+"?text="+encodeURIComponent("Halo AXORA, saya ingin bertanya tentang produk.")};
+db.channel("axora-public-live").on("postgres_changes",{event:"*",schema:"public",table:"products"},loadAll).on("postgres_changes",{event:"*",schema:"public",table:"categories"},loadAll).on("postgres_changes",{event:"*",schema:"public",table:"store_settings"},loadAll).subscribe();
+loadAll();
+</script>
+</body>
+</html>
